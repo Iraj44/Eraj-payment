@@ -1,0 +1,162 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Iraj Payment | پرداخت بیت‌کوین</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;padding:20px;
+  background:#101116;color:#fff;
+  font-family:Tahoma,Arial,sans-serif;
+}
+.container{
+  max-width:440px;margin:35px auto;
+  background:#1b1c23;padding:25px;
+  border-radius:20px;border:1px solid #343541;
+}
+h1{text-align:center;color:#8b80ff;font-size:25px}
+.sub{text-align:center;color:#aaa;font-size:13px}
+label{display:block;margin:20px 0 9px}
+input{
+  width:100%;padding:15px;
+  border-radius:10px;border:1px solid #444;
+  background:#101116;color:white;font-size:17px;
+}
+button{
+  width:100%;padding:15px;margin-top:15px;
+  border:0;border-radius:10px;
+  background:#7164ff;color:white;
+  font-size:16px;font-weight:bold;
+}
+.secondary{background:#343541}
+#qr{
+  display:flex;justify-content:center;
+  background:white;padding:15px;
+  border-radius:12px;margin:20px auto;
+  width:max-content;min-width:180px;min-height:180px;
+  align-items:center;
+}
+#qr img{max-width:180px}
+.address{
+  direction:ltr;word-break:break-all;
+  background:#101116;padding:13px;
+  border-radius:9px;color:#8bdbb3;font-size:13px;
+}
+.note{font-size:12px;color:#aaa;line-height:2}
+#message{color:#f3cc72;text-align:center;font-size:13px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>IRAJ PAYMENT</h1>
+  <p class="sub">درگاه پرداخت بیت‌کوین</p>
+
+  <label>شماره سفارش</label>
+  <div id="order" class="address">سفارش جدید</div>
+
+  <label>مبلغ پرداخت به BTC</label>
+  <input id="amount" type="number" min="0.00000001"
+         step="0.00000001" placeholder="مثلاً 0.001">
+
+  <button id="pay">ساخت فاکتور پرداخت</button>
+
+  <div id="payment" class="hidden">
+    <label>مبلغ فاکتور</label>
+    <div id="shownAmount" class="address"></div>
+
+    <label>آدرس دریافت بیت‌کوین</label>
+    <div id="wallet" class="address"></div>
+
+    <div id="qr"></div>
+
+    <button class="secondary" id="copyAddress">
+      کپی آدرس کیف پول
+    </button>
+    <button class="secondary" id="copyLink">
+      کپی لینک پرداخت
+    </button>
+
+    <p id="message">
+      پس از پرداخت، تراکنش باید در شبکه بیت‌کوین بررسی شود.
+    </p>
+  </div>
+
+  <p class="note">
+    پرداخت فقط با شبکه اصلی Bitcoin انجام شود.
+    قبل از ارسال پول، آدرس و مبلغ را بررسی کنید.
+    نمایش این فاکتور به معنی تأیید پرداخت نیست.
+  </p>
+</div>
+
+<script>
+// آدرس عمومی کیف پول خودت را اینجا قرار بده
+const BTC_ADDRESS = "YOUR_BTC_RECEIVING_ADDRESS";
+
+const params = new URLSearchParams(location.search);
+const orderId = params.get("order") || "سفارش جدید";
+const preset = params.get("amount");
+
+const amountInput = document.getElementById("amount");
+const payment = document.getElementById("payment");
+
+document.getElementById("order").textContent = orderId;
+
+if(preset && Number(preset)>0){
+  amountInput.value = preset;
+}
+
+document.getElementById("pay").onclick = function(){
+  const amount = Number(amountInput.value);
+
+  if(!Number.isFinite(amount) || amount<=0){
+    alert("مبلغ معتبر وارد کنید");
+    return;
+  }
+
+  if(BTC_ADDRESS === "YOUR_BTC_RECEIVING_ADDRESS"){
+    alert("ابتدا آدرس عمومی کیف پول BTC را در کد تنظیم کنید.");
+    return;
+  }
+
+  const uri = "bitcoin:" + BTC_ADDRESS +
+    "?amount=" + amount.toFixed(8);
+
+  document.getElementById("shownAmount").textContent =
+    amount.toFixed(8) + " BTC";
+
+  document.getElementById("wallet").textContent =
+    BTC_ADDRESS;
+
+  document.getElementById("qr").innerHTML = "";
+
+  if(typeof QRCode === "undefined"){
+    alert("ساخت QR در دسترس نیست. اتصال اینترنت را بررسی کنید.");
+    return;
+  }
+
+  new QRCode(document.getElementById("qr"),{
+    text:uri,
+    width:180,
+    height:180
+  });
+
+  payment.classList.remove("hidden");
+};
+
+document.getElementById("copyAddress").onclick = async function(){
+  await navigator.clipboard.writeText(BTC_ADDRESS);
+  alert("آدرس کپی شد");
+};
+
+document.getElementById("copyLink").onclick = async function(){
+  await navigator.clipboard.writeText(location.href);
+  alert("لینک صفحه کپی شد");
+};
+</script>
+</body>
+</html>
